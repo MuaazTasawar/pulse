@@ -1,0 +1,28 @@
+name: expense_tracker
+description: Nexus Track - Personal Expense Tracker
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Fonts
+  google_fonts: ^6.2.1
+
+  # Icons
+  font_awesome_flutter: ^10.7.0
+
+  # Progress bar (used in budget_tab.dart)
+  percent_indicator: ^4.2.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+
+flutter:
+  uses-material-design: true
