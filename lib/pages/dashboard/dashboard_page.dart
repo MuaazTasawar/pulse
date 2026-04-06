@@ -31,16 +31,20 @@ class _DashboardPageState extends State<DashboardPage>
       duration: const Duration(milliseconds: 1200),
     );
     _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _animationController,
+      CurvedAnimation(
+          parent: _animationController,
           curve: const Interval(0.0, 0.6, curve: Curves.easeInOut)),
     );
     _scaleAnimation = Tween<double>(begin: 0.9, end: 1.0).animate(
-      CurvedAnimation(parent: _animationController,
+      CurvedAnimation(
+          parent: _animationController,
           curve: const Interval(0.2, 1.0, curve: Curves.elasticOut)),
     );
     _slideAnimation = Tween<Offset>(
-      begin: const Offset(0, 0.2), end: Offset.zero,
-    ).animate(CurvedAnimation(parent: _animationController,
+      begin: const Offset(0, 0.2),
+      end: Offset.zero,
+    ).animate(CurvedAnimation(
+        parent: _animationController,
         curve: const Interval(0.3, 1.0, curve: Curves.easeOutQuart)));
     _animationController.forward();
   }
@@ -145,13 +149,15 @@ class _DashboardPageState extends State<DashboardPage>
                             const FaIcon(FontAwesomeIcons.chartLine,
                                 color: Colors.tealAccent, size: 22),
                             const SizedBox(width: 12),
-                            Text('NEXUS TRACK',
-                                style: GoogleFonts.orbitron(
-                                  fontSize: 22,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.tealAccent,
-                                  letterSpacing: 1.5,
-                                )),
+                            Text(
+                              'NEXUS TRACK',
+                              style: GoogleFonts.orbitron(
+                                fontSize: 22,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.tealAccent,
+                                letterSpacing: 1.5,
+                              ),
+                            ),
                           ],
                         ),
                       ),
@@ -170,14 +176,19 @@ class _DashboardPageState extends State<DashboardPage>
             body: Container(
               decoration: const BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [Color(0xFF0F0F1A), Color(0xFF1A1A2E), Color(0xFF2D2D44)],
+                  colors: [
+                    Color(0xFF0F0F1A),
+                    Color(0xFF1A1A2E),
+                    Color(0xFF2D2D44)
+                  ],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   stops: [0.1, 0.5, 0.9],
                 ),
               ),
-              child: const TabBarView(
-                physics: NeverScrollableScrollPhysics(),
+              // ✅ FIX: removed 'const' from TabBarView so tabs can rebuild on setState
+              child: TabBarView(
+                physics: const NeverScrollableScrollPhysics(),
                 children: [
                   TransactionTab(),
                   BudgetTab(),

@@ -19,8 +19,7 @@ class SharedExpense {
     DateTime? date,
   }) : date = date ?? DateTime.now();
 
-  String get formattedDate =>
-      '${date.day}/${date.month}/${date.year}';
+  String get formattedDate => '${date.day}/${date.month}/${date.year}';
 }
 
 class SharedExpenseTab extends StatefulWidget {
@@ -31,8 +30,11 @@ class SharedExpenseTab extends StatefulWidget {
 }
 
 class _SharedExpenseTabState extends State<SharedExpenseTab>
-    with SingleTickerProviderStateMixin {
-  // In-memory list
+    with SingleTickerProviderStateMixin, AutomaticKeepAliveClientMixin {
+
+  @override
+  bool get wantKeepAlive => true;
+
   final List<SharedExpense> _expenses = [];
 
   final _formKey = GlobalKey<FormState>();
@@ -73,96 +75,109 @@ class _SharedExpenseTabState extends State<SharedExpenseTab>
 
     showDialog(
       context: context,
-      builder: (_) => StatefulBuilder(builder: (ctx, setDS) => Dialog(
-        backgroundColor: Colors.transparent,
-        insetPadding: const EdgeInsets.symmetric(horizontal: 24),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(24),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
-            child: Container(
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(colors: [
-                  const Color(0xFF1A1A2E).withOpacity(0.9),
-                  const Color(0xFF0A0A2A).withOpacity(0.9),
-                ]),
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: Colors.white.withOpacity(0.1)),
-              ),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text("ADD SHARED EXPENSE",
-                        style: GoogleFonts.orbitron(
-                            fontSize: 20,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.tealAccent,
-                            letterSpacing: 1.5)),
-                    const SizedBox(height: 20),
-                    _field(_nameCtrl, 'WITH WHOM', hint: "Friend's name"),
-                    const SizedBox(height: 14),
-                    _dropdownField(
-                      label: 'CATEGORY',
-                      value: _selectedCategory,
-                      items: ['Food', 'Travel', 'Entertainment', 'Bills', 'Other'],
-                      onChanged: (v) => setDS(() => _selectedCategory = v!),
-                    ),
-                    const SizedBox(height: 14),
-                    _field(_amountCtrl, 'AMOUNT',
-                        hint: '0.00',
-                        keyboardType: TextInputType.number,
-                        prefix: '\$ '),
-                    const SizedBox(height: 24),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
+      builder: (_) =>
+          StatefulBuilder(builder: (ctx, setDS) => Dialog(
+            backgroundColor: Colors.transparent,
+            insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(24),
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
+                child: Container(
+                  padding: const EdgeInsets.all(24),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(colors: [
+                      const Color(0xFF1A1A2E).withOpacity(0.9),
+                      const Color(0xFF0A0A2A).withOpacity(0.9),
+                    ]),
+                    borderRadius: BorderRadius.circular(24),
+                    border:
+                    Border.all(color: Colors.white.withOpacity(0.1)),
+                  ),
+                  child: Form(
+                    key: _formKey,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        TextButton(
-                          onPressed: () => Navigator.pop(ctx),
-                          child: const Text("CANCEL",
-                              style: TextStyle(color: Colors.white70)),
+                        Text("ADD SHARED EXPENSE",
+                            style: GoogleFonts.orbitron(
+                                fontSize: 20,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.tealAccent,
+                                letterSpacing: 1.5)),
+                        const SizedBox(height: 20),
+                        _field(_nameCtrl, 'WITH WHOM',
+                            hint: "Friend's name"),
+                        const SizedBox(height: 14),
+                        _dropdownField(
+                          label: 'CATEGORY',
+                          value: _selectedCategory,
+                          items: [
+                            'Food',
+                            'Travel',
+                            'Entertainment',
+                            'Bills',
+                            'Other'
+                          ],
+                          onChanged: (v) =>
+                              setDS(() => _selectedCategory = v!),
                         ),
-                        const SizedBox(width: 12),
-                        ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.tealAccent,
-                              shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12))),
-                          onPressed: () {
-                            if (_formKey.currentState!.validate()) {
-                              HapticFeedback.mediumImpact();
-                              setState(() {
-                                _expenses.add(SharedExpense(
-                                  id: DateTime.now()
-                                      .millisecondsSinceEpoch
-                                      .toString(),
-                                  name: _nameCtrl.text,
-                                  amount:
-                                  double.tryParse(_amountCtrl.text) ?? 0,
-                                  category: _selectedCategory,
-                                  date: DateTime.now(),
-                                ));
-                              });
-                              Navigator.pop(ctx);
-                            }
-                          },
-                          child: Text("ADD EXPENSE",
-                              style: GoogleFonts.orbitron(
-                                  color: Colors.black,
-                                  fontWeight: FontWeight.bold)),
+                        const SizedBox(height: 14),
+                        _field(_amountCtrl, 'AMOUNT',
+                            hint: '0.00',
+                            keyboardType: TextInputType.number,
+                            prefix: '\$ '),
+                        const SizedBox(height: 24),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            TextButton(
+                              onPressed: () => Navigator.pop(ctx),
+                              child: const Text("CANCEL",
+                                  style:
+                                  TextStyle(color: Colors.white70)),
+                            ),
+                            const SizedBox(width: 12),
+                            ElevatedButton(
+                              style: ElevatedButton.styleFrom(
+                                  backgroundColor: Colors.tealAccent,
+                                  shape: RoundedRectangleBorder(
+                                      borderRadius:
+                                      BorderRadius.circular(12))),
+                              onPressed: () {
+                                if (_formKey.currentState!.validate()) {
+                                  HapticFeedback.mediumImpact();
+                                  setState(() {
+                                    _expenses.add(SharedExpense(
+                                      id: DateTime.now()
+                                          .millisecondsSinceEpoch
+                                          .toString(),
+                                      name: _nameCtrl.text,
+                                      amount: double.tryParse(
+                                          _amountCtrl.text) ??
+                                          0,
+                                      category: _selectedCategory,
+                                      date: DateTime.now(),
+                                    ));
+                                  });
+                                  Navigator.pop(ctx);
+                                }
+                              },
+                              child: Text("ADD EXPENSE",
+                                  style: GoogleFonts.orbitron(
+                                      color: Colors.black,
+                                      fontWeight: FontWeight.bold)),
+                            ),
+                          ],
                         ),
                       ],
                     ),
-                  ],
+                  ),
                 ),
               ),
             ),
-          ),
-        ),
-      )),
+          )),
     );
   }
 
@@ -247,6 +262,7 @@ class _SharedExpenseTabState extends State<SharedExpenseTab>
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: _expenses.isEmpty
@@ -335,7 +351,8 @@ class _SharedExpenseTabState extends State<SharedExpenseTab>
                           ),
                           Text(e.formattedDate,
                               style: GoogleFonts.exo2(
-                                  color: Colors.white54, fontSize: 11)),
+                                  color: Colors.white54,
+                                  fontSize: 11)),
                         ],
                       ),
                     ),

@@ -20,8 +20,11 @@ class BudgetTab extends StatefulWidget {
 }
 
 class _BudgetTabState extends State<BudgetTab>
-    with SingleTickerProviderStateMixin {
-  // In-memory list
+    with SingleTickerProviderStateMixin, AutomaticKeepAliveClientMixin {
+
+  @override
+  bool get wantKeepAlive => true;
+
   final List<Budget> _budgets = [];
 
   late AnimationController _animationController;
@@ -76,8 +79,7 @@ class _BudgetTabState extends State<BudgetTab>
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight),
                 borderRadius: BorderRadius.circular(24),
-                border:
-                Border.all(color: Colors.white.withOpacity(0.1)),
+                border: Border.all(color: Colors.white.withOpacity(0.1)),
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -199,6 +201,7 @@ class _BudgetTabState extends State<BudgetTab>
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: _budgets.isEmpty
@@ -240,8 +243,8 @@ class _BudgetTabState extends State<BudgetTab>
           final over = budget.used > budget.limit;
 
           return Padding(
-            padding: const EdgeInsets.symmetric(
-                horizontal: 16, vertical: 8),
+            padding:
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: Dismissible(
               key: Key(budget.category + index.toString()),
               direction: DismissDirection.endToStart,
@@ -282,7 +285,7 @@ class _BudgetTabState extends State<BudgetTab>
                                   fontSize: 17,
                                   fontWeight: FontWeight.bold,
                                   color: Colors.white)),
-                          Icon(Icons.edit,
+                          const Icon(Icons.edit,
                               color: Colors.white54, size: 16),
                         ],
                       ),
@@ -293,9 +296,11 @@ class _BudgetTabState extends State<BudgetTab>
                         children: [
                           _statCol("Limit",
                               "\$${budget.limit.toStringAsFixed(2)}"),
-                          _statCol("Used",
+                          _statCol(
+                              "Used",
                               "\$${budget.used.toStringAsFixed(2)}",
-                              color: over ? Colors.redAccent : null),
+                              color:
+                              over ? Colors.redAccent : null),
                           _statCol(
                               "Remaining",
                               "\$${(budget.limit - budget.used).toStringAsFixed(2)}",

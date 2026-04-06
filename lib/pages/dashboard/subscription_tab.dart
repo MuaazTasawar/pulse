@@ -33,8 +33,11 @@ class SubscriptionTab extends StatefulWidget {
 }
 
 class _SubscriptionTabState extends State<SubscriptionTab>
-    with SingleTickerProviderStateMixin {
-  // In-memory list
+    with SingleTickerProviderStateMixin, AutomaticKeepAliveClientMixin {
+
+  @override
+  bool get wantKeepAlive => true;
+
   final List<Subscription> _subscriptions = [];
 
   final _formKey = GlobalKey<FormState>();
@@ -77,109 +80,121 @@ class _SubscriptionTabState extends State<SubscriptionTab>
 
     showDialog(
       context: context,
-      builder: (_) => StatefulBuilder(builder: (ctx, setDS) => Dialog(
-        backgroundColor: Colors.transparent,
-        insetPadding: const EdgeInsets.symmetric(horizontal: 24),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(24),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
-            child: Container(
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(colors: [
-                  const Color(0xFF1A1A2E).withOpacity(0.9),
-                  const Color(0xFF0A0A2A).withOpacity(0.9),
-                ]),
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: Colors.white.withOpacity(0.1)),
-              ),
-              child: Form(
-                key: _formKey,
-                child: SingleChildScrollView(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text("ADD SUBSCRIPTION",
-                          style: GoogleFonts.orbitron(
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.tealAccent,
-                              letterSpacing: 1.5)),
-                      const SizedBox(height: 20),
-                      _subField(_nameCtrl, 'SERVICE NAME',
-                          hint: 'Netflix, Spotify…'),
-                      const SizedBox(height: 14),
-                      _subDropdown(
-                        label: 'CATEGORY',
-                        value: _selectedCategory,
-                        items: ['Entertainment','Software','Utilities',
-                          'Fitness','Education','Other'],
-                        onChanged: (v) => setDS(() => _selectedCategory = v!),
-                      ),
-                      const SizedBox(height: 14),
-                      _subField(_amountCtrl, 'AMOUNT',
-                          hint: '0.00',
-                          keyboardType: TextInputType.number,
-                          prefix: '\$ '),
-                      const SizedBox(height: 14),
-                      _subDropdown(
-                        label: 'BILLING CYCLE',
-                        value: _selectedCycle,
-                        items: ['Monthly', 'Quarterly', 'Yearly'],
-                        onChanged: (v) => setDS(() => _selectedCycle = v!),
-                      ),
-                      const SizedBox(height: 24),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
+      builder: (_) =>
+          StatefulBuilder(builder: (ctx, setDS) => Dialog(
+            backgroundColor: Colors.transparent,
+            insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(24),
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
+                child: Container(
+                  padding: const EdgeInsets.all(24),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(colors: [
+                      const Color(0xFF1A1A2E).withOpacity(0.9),
+                      const Color(0xFF0A0A2A).withOpacity(0.9),
+                    ]),
+                    borderRadius: BorderRadius.circular(24),
+                    border:
+                    Border.all(color: Colors.white.withOpacity(0.1)),
+                  ),
+                  child: Form(
+                    key: _formKey,
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          TextButton(
-                            onPressed: () => Navigator.pop(ctx),
-                            child: const Text("CANCEL",
-                                style: TextStyle(color: Colors.white70)),
+                          Text("ADD SUBSCRIPTION",
+                              style: GoogleFonts.orbitron(
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.tealAccent,
+                                  letterSpacing: 1.5)),
+                          const SizedBox(height: 20),
+                          _subField(_nameCtrl, 'SERVICE NAME',
+                              hint: 'Netflix, Spotify…'),
+                          const SizedBox(height: 14),
+                          _subDropdown(
+                            label: 'CATEGORY',
+                            value: _selectedCategory,
+                            items: [
+                              'Entertainment',
+                              'Software',
+                              'Utilities',
+                              'Fitness',
+                              'Education',
+                              'Other'
+                            ],
+                            onChanged: (v) =>
+                                setDS(() => _selectedCategory = v!),
                           ),
-                          const SizedBox(width: 12),
-                          ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.tealAccent,
-                                shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12))),
-                            onPressed: () {
-                              if (_formKey.currentState!.validate()) {
-                                HapticFeedback.mediumImpact();
-                                setState(() {
-                                  _subscriptions.add(Subscription(
-                                    id: DateTime.now()
-                                        .millisecondsSinceEpoch
-                                        .toString(),
-                                    name: _nameCtrl.text,
-                                    amount: double.tryParse(
-                                        _amountCtrl.text) ??
-                                        0,
-                                    cycle: _selectedCycle,
-                                    category: _selectedCategory,
-                                    createdAt: DateTime.now(),
-                                  ));
-                                });
-                                Navigator.pop(ctx);
-                              }
-                            },
-                            child: Text("ADD",
-                                style: GoogleFonts.orbitron(
-                                    color: Colors.black,
-                                    fontWeight: FontWeight.bold)),
+                          const SizedBox(height: 14),
+                          _subField(_amountCtrl, 'AMOUNT',
+                              hint: '0.00',
+                              keyboardType: TextInputType.number,
+                              prefix: '\$ '),
+                          const SizedBox(height: 14),
+                          _subDropdown(
+                            label: 'BILLING CYCLE',
+                            value: _selectedCycle,
+                            items: ['Monthly', 'Quarterly', 'Yearly'],
+                            onChanged: (v) =>
+                                setDS(() => _selectedCycle = v!),
+                          ),
+                          const SizedBox(height: 24),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [
+                              TextButton(
+                                onPressed: () => Navigator.pop(ctx),
+                                child: const Text("CANCEL",
+                                    style:
+                                    TextStyle(color: Colors.white70)),
+                              ),
+                              const SizedBox(width: 12),
+                              ElevatedButton(
+                                style: ElevatedButton.styleFrom(
+                                    backgroundColor: Colors.tealAccent,
+                                    shape: RoundedRectangleBorder(
+                                        borderRadius:
+                                        BorderRadius.circular(12))),
+                                onPressed: () {
+                                  if (_formKey.currentState!.validate()) {
+                                    HapticFeedback.mediumImpact();
+                                    setState(() {
+                                      _subscriptions.add(Subscription(
+                                        id: DateTime.now()
+                                            .millisecondsSinceEpoch
+                                            .toString(),
+                                        name: _nameCtrl.text,
+                                        amount: double.tryParse(
+                                            _amountCtrl.text) ??
+                                            0,
+                                        cycle: _selectedCycle,
+                                        category: _selectedCategory,
+                                        createdAt: DateTime.now(),
+                                      ));
+                                    });
+                                    Navigator.pop(ctx);
+                                  }
+                                },
+                                child: Text("ADD",
+                                    style: GoogleFonts.orbitron(
+                                        color: Colors.black,
+                                        fontWeight: FontWeight.bold)),
+                              ),
+                            ],
                           ),
                         ],
                       ),
-                    ],
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-        ),
-      )),
+          )),
     );
   }
 
@@ -265,6 +280,7 @@ class _SubscriptionTabState extends State<SubscriptionTab>
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: _subscriptions.isEmpty
@@ -354,7 +370,8 @@ class _SubscriptionTabState extends State<SubscriptionTab>
                           ),
                           Text("Added ${sub.formattedDate}",
                               style: GoogleFonts.exo2(
-                                  color: Colors.white54, fontSize: 11)),
+                                  color: Colors.white54,
+                                  fontSize: 11)),
                         ],
                       ),
                     ),

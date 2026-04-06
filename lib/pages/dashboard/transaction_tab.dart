@@ -28,8 +28,12 @@ class TransactionTab extends StatefulWidget {
   State<TransactionTab> createState() => _TransactionTabState();
 }
 
-class _TransactionTabState extends State<TransactionTab> {
-  // In-memory list — no file/DB storage
+class _TransactionTabState extends State<TransactionTab>
+    with AutomaticKeepAliveClientMixin {
+
+  @override
+  bool get wantKeepAlive => true;
+
   final List<Transaction> _transactions = [];
 
   final _formKey = GlobalKey<FormState>();
@@ -201,21 +205,22 @@ class _TransactionTabState extends State<TransactionTab> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: _transactions.isEmpty
           ? Center(
           child: Text("No transactions yet",
-              style: GoogleFonts.exo2(
-                  fontSize: 16, color: Colors.white70)))
+              style:
+              GoogleFonts.exo2(fontSize: 16, color: Colors.white70)))
           : ListView.builder(
         padding: const EdgeInsets.only(top: 16, bottom: 100),
         itemCount: _transactions.length,
         itemBuilder: (ctx, i) {
           final tx = _transactions[i];
           return Padding(
-            padding: const EdgeInsets.symmetric(
-                horizontal: 16, vertical: 8),
+            padding:
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: Dismissible(
               key: Key(tx.id),
               direction: DismissDirection.endToStart,
